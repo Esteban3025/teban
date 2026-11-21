@@ -41,5 +41,8 @@
     <ClInclude Include="Teban\src\tools\TEXTURES.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
+    <ClInclude Include="Teban\src\tools\CAMERA.h">
+      <Filter>Archivos de encabezado</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
