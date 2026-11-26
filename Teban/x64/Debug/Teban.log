@@ -1,2 +1,17 @@
 ﻿  main.cpp
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(159,27): warning C4244: '=': conversión de 'double' a 'T'; posible pérdida de datos
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(159,27): warning C4244:         with
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(159,27): warning C4244:         [
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(159,27): warning C4244:             T=float
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(159,27): warning C4244:         ]
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(160,27): warning C4244: '=': conversión de 'double' a 'T'; posible pérdida de datos
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(160,27): warning C4244:         with
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(160,27): warning C4244:         [
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(160,27): warning C4244:             T=float
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(160,27): warning C4244:         ]
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(161,27): warning C4244: '=': conversión de 'double' a 'T'; posible pérdida de datos
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(161,27): warning C4244:         with
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(161,27): warning C4244:         [
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(161,27): warning C4244:             T=float
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\main.cpp(161,27): warning C4244:         ]
   Teban.vcxproj -> E:\Microsoft Visual Studio\2022\Projects\Teban\x64\Debug\Teban.exe
