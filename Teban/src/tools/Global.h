@@ -8,6 +8,7 @@
 
 extern Camera camera;
 extern bool is_wireframe = false, firstMouse = true;
+extern bool mouse_capture = true;
 extern glm::vec3 lightPos(1.2f, 1.0f, 2.0f);
 
 extern const unsigned int screenWidth = 800, screenHeight = 600;

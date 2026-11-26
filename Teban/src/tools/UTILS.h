@@ -36,9 +36,30 @@ void processInput(GLFWwindow* window, float deltaTime)
         lightPos.x -= lightPosVelocity;
     if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS)
         lightPos.x += lightPosVelocity;
+    if (glfwGetKey(window, GLFW_KEY_B))
+        lightPos.y -= lightPosVelocity;
+    if (glfwGetKey(window, GLFW_KEY_V) == GLFW_PRESS)
+        lightPos.y += lightPosVelocity;
+        
 
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
+
+    if (glfwGetKey(window, GLFW_KEY_F1) == GLFW_PRESS)
+    {
+        if (mouse_capture)
+        {
+            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+            mouse_capture = false;
+        }
+        else if (!mouse_capture)
+        {
+            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+            mouse_capture = true;
+        }
+        
+    }
+        
 
     if (glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS)
     {
@@ -69,6 +90,16 @@ void processInput(GLFWwindow* window, float deltaTime)
             is_wireframe = false;
         }
     }
+
+    // Reset positions
+    // glm::vec3(0.0f, 0.0f, 3.0f)
+    if (glfwGetKey(window, GLFW_KEY_0) == GLFW_PRESS)
+    {
+        camera.Position = glm::vec3(0.0f, 0.0f, 3.0f);
+        camera.Front = glm::vec3(0.0f, 0.0f, -1.0f);
+        lightPos = glm::vec3(1.2f, 1.0f, 2.0f);
+    }
+        
 }
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
