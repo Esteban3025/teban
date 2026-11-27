@@ -5,11 +5,12 @@
 #include <Teban/src/tools/TEXTURES.h>
 #include <Teban/src/tools/Global.h>
 #include <Teban/src/tools/UTILS.h>
+#include <Teban/src/tools/GUI.h>
     
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include "glm/ext.hpp"
+#include "glm/ext.hpp" // print vec3 like strings
 
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_glfw.h"
@@ -21,7 +22,7 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow* window, float deltaTime);
 void mouse_callback(GLFWwindow* window, double xposIn, double yposIn);
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
-void printVec3(glm::vec3 vector);
+void lightsInfoWindow();
 
 int savedX = 100, savedY = 100;
 
@@ -133,25 +134,14 @@ int main()
     glm::vec3(-1.3f,  1.0f, -1.5f)
     };
 
-    glm::vec3 pointLightPositions[] = {
-        glm::vec3(12.0f,  0.0f,  0.0f),
-        glm::vec3(-12.0f, 0.0f, 0.0f),
-        glm::vec3(0.0f,  0.0f, -12.0f),
-        glm::vec3(0.0f,  0.0f, 12.0f)
-    };
-
     float rotation = 90.0f;
-
-    /*
-     xxx - Hay que fixear las normales del floor
-    */
 
     float floor_Vertices[] = {
         // positions         // normals          // texture coords
-         0.5f,  0.5f, 0.0f,  0.0f, 0.0f,  1.0f,   1.0f, 1.0f, // top right
-         0.5f, -0.5f, 0.0f,  0.0f, 0.0f,  1.0f,   1.0f, 0.0f, // bottom right
-        -0.5f, -0.5f, 0.0f,  0.0f, 0.0f,  1.0f,   0.0f, 0.0f, // bottom left
-        -0.5f,  0.5f, 0.0f,  0.0f, 0.0f,  1.0f,   0.0f, 1.0f  // top left 
+         0.5f,  0.5f, 0.0f,  0.0f, 1.0f,  0.0f,   7.0f, 7.0f, // top right
+         0.5f, -0.5f, 0.0f,  0.0f, 1.0f,  0.0f,   7.0f, 0.0f, // bottom right
+        -0.5f, -0.5f, 0.0f,  0.0f, 1.0f,  0.0f,   0.0f, 0.0f, // bottom left
+        -0.5f,  0.5f, 0.0f,  0.0f, 1.0f,  0.0f,   0.0f, 7.0f  // top left 
     };
     unsigned int indices[] = {
         0, 1, 3, // first triangle
@@ -210,7 +200,8 @@ int main()
     unsigned int diffuseMap = loadTexture("Teban/src/textures/container2.png");
     unsigned int specularMap = loadTexture("Teban/src/textures/container2_specular.png");
     unsigned int emissionMap = loadTexture("Teban/src/textures/matrix.jpg");
-    unsigned int floorTexture = loadTexture("Teban/src/textures/wall.jpg");
+    unsigned int floorDiffuseMap = loadTexture("Teban/src/textures/FloorTiles/FloorTilesDeffuse.png");
+    unsigned int floorSpecularMap = loadTexture("Teban/src/textures/FloorTiles/FloorTilesSpecular.png");
 
     ourShader.use();
 
@@ -221,7 +212,7 @@ int main()
 
     floorShader.use();
     floorShader.setInt("material.diffuse", 3);
-    floorShader.setVec3("material.specular", 0.5f, 0.4f, 0.5f);
+    floorShader.setInt("material.specular", 4);
     floorShader.setVec3("material.emission", 0.5f, 0.4f, 0.5f);
     floorShader.setFloat("material.shininess", 32.0f);
 
@@ -237,7 +228,7 @@ int main()
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
 
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClearColor(clearColor.x, clearColor.y, clearColor.z, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         glActiveTexture(GL_TEXTURE0);
@@ -247,60 +238,14 @@ int main()
         glActiveTexture(GL_TEXTURE2);
         glBindTexture(GL_TEXTURE_2D, emissionMap);
         glActiveTexture(GL_TEXTURE3);
-        glBindTexture(GL_TEXTURE_2D, floorTexture);
+        glBindTexture(GL_TEXTURE_2D, floorDiffuseMap);
+        glActiveTexture(GL_TEXTURE4);
+        glBindTexture(GL_TEXTURE_2D, floorSpecularMap);
 
         ourShader.use();
         ourShader.setVec3("viewPos", camera.Position);
         ourShader.setFloat("u_time", (float)glfwGetTime());
-
-        // directional light
-        ourShader.setVec3("dirLight.direction", directionalLightDirection);
-        ourShader.setVec3("dirLight.ambient", 0.05f, 0.05f, 0.05f);
-        ourShader.setVec3("dirLight.diffuse", 0.4f, 0.4f, 0.4f);
-        ourShader.setVec3("dirLight.specular", 0.5f, 0.5f, 0.5f);
-        // point light 1
-        ourShader.setVec3("pointLights[0].position", pointLightPositions[0]);
-        ourShader.setVec3("pointLights[0].ambient", lightColor);
-        ourShader.setVec3("pointLights[0].diffuse", 0.8f, 0.8f, 0.8f);
-        ourShader.setVec3("pointLights[0].specular", 1.0f, 1.0f, 1.0f);
-        ourShader.setFloat("pointLights[0].constant", 1.0f);
-        ourShader.setFloat("pointLights[0].linear", 0.09f);
-        ourShader.setFloat("pointLights[0].quadratic", 0.032f);
-        // point light 2
-        ourShader.setVec3("pointLights[1].position", pointLightPositions[1]);
-        ourShader.setVec3("pointLights[1].ambient", lightColor);
-        ourShader.setVec3("pointLights[1].diffuse", 0.8f, 0.8f, 0.8f);
-        ourShader.setVec3("pointLights[1].specular", 1.0f, 1.0f, 1.0f);
-        ourShader.setFloat("pointLights[1].constant", 1.0f);
-        ourShader.setFloat("pointLights[1].linear", 0.09f);
-        ourShader.setFloat("pointLights[1].quadratic", 0.032f);
-        // point light 3
-        ourShader.setVec3("pointLights[2].position", pointLightPositions[2]);
-        ourShader.setVec3("pointLights[2].ambient", lightColor);
-        ourShader.setVec3("pointLights[2].diffuse", 0.8f, 0.8f, 0.8f);
-        ourShader.setVec3("pointLights[2].specular", 1.0f, 1.0f, 1.0f);
-        ourShader.setFloat("pointLights[2].constant", 1.0f);
-        ourShader.setFloat("pointLights[2].linear", 0.09f);
-        ourShader.setFloat("pointLights[2].quadratic", 0.032f);
-        // point light 4
-        ourShader.setVec3("pointLights[3].position", pointLightPositions[3]);
-        ourShader.setVec3("pointLights[3].ambient", lightColor);
-        ourShader.setVec3("pointLights[3].diffuse", 0.8f, 0.8f, 0.8f);
-        ourShader.setVec3("pointLights[3].specular", 1.0f, 1.0f, 1.0f);
-        ourShader.setFloat("pointLights[3].constant", 1.0f);
-        ourShader.setFloat("pointLights[3].linear", 0.09f);
-        ourShader.setFloat("pointLights[3].quadratic", 0.032f);
-        // spotLight
-        ourShader.setVec3("spotLight.position", camera.Position);
-        ourShader.setVec3("spotLight.direction", camera.Front);
-        ourShader.setVec3("spotLight.ambient", 0.0f, 0.0f, 0.0f);
-        ourShader.setVec3("spotLight.diffuse", 1.0f, 1.0f, 1.0f);
-        ourShader.setVec3("spotLight.specular", 1.0f, 1.0f, 1.0f);
-        ourShader.setFloat("spotLight.constant", 1.0f);
-        ourShader.setFloat("spotLight.linear", 0.09f);
-        ourShader.setFloat("spotLight.quadratic", 0.032f);
-        ourShader.setFloat("spotLight.cutOff", glm::cos(glm::radians(12.5f)));
-        ourShader.setFloat("spotLight.outerCutOff", glm::cos(glm::radians(15.0f)));
+        setLightsUniforms(ourShader);
 
         glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)fullscreenWidth / (float)fullscreenHeight, 0.1f, 100.0f);
         ourShader.setMat4("projection", projection);
@@ -325,11 +270,19 @@ int main()
             model = glm::translate(model, pointLightPositions[i]);
             model = glm::scale(model, glm::vec3(0.2f));
             lightingShader.setMat4("model", model);
-            lightingShader.setVec3("lightColor", lightColor);
+            lightingShader.setVec3("lightColor", pointLightAmbients[i]);
 
             glBindVertexArray(lightVAO);
             glDrawArrays(GL_TRIANGLES, 0, 36);
         }
+
+        model = glm::mat4(1.0f);
+        model = glm::translate(model, directionalLightDirection);
+        model = glm::scale(model, glm::vec3(0.2f));
+        lightingShader.setMat4("model", model);
+
+        glBindVertexArray(lightVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 36);
 
         floorShader.use();
         floorShader.setMat4("projection", projection);
@@ -341,70 +294,13 @@ int main()
         floorShader.setMat4("model", model);
 
         floorShader.setVec3("viewPos", camera.Position);
-
-        floorShader.setVec3("dirLight.direction", directionalLightDirection);
-        floorShader.setVec3("dirLight.ambient", 0.05f, 0.05f, 0.05f);
-        floorShader.setVec3("dirLight.diffuse", 0.4f, 0.4f, 0.4f);
-        floorShader.setVec3("dirLight.specular", 0.5f, 0.5f, 0.5f);
-
-        floorShader.setVec3("pointLight.position", pointLightPositions[0]);
-        floorShader.setVec3("pointLight.ambient", lightColor);
-        floorShader.setVec3("pointLight.diffuse", 0.8f, 0.8f, 0.8f);
-        floorShader.setVec3("pointLight.specular", 1.0f, 1.0f, 1.0f);
-        floorShader.setFloat("pointLight.constant", 1.0f);
-        floorShader.setFloat("pointLight.linear", 0.09f);
-        floorShader.setFloat("pointLight.quadratic", 0.032f);
-
-        // spotLight
-        floorShader.setVec3("spotLight.position", camera.Position);
-        floorShader.setVec3("spotLight.direction", camera.Front);
-        floorShader.setVec3("spotLight.ambient", 0.0f, 0.0f, 0.0f);
-        floorShader.setVec3("spotLight.diffuse", 1.0f, 1.0f, 1.0f);
-        floorShader.setVec3("spotLight.specular", 1.0f, 1.0f, 1.0f);
-        floorShader.setFloat("spotLight.constant", 1.0f);
-        floorShader.setFloat("spotLight.linear", 0.09f);
-        floorShader.setFloat("spotLight.quadratic", 0.032f);
-        floorShader.setFloat("spotLight.cutOff", glm::cos(glm::radians(12.5f)));
-        floorShader.setFloat("spotLight.outerCutOff", glm::cos(glm::radians(15.0f)));
+        setLightsUniforms(floorShader);
 
         glBindVertexArray(FloorVAO);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
-        ImGui::Begin("Debug Console", &my_tool_active, ImGuiWindowFlags_MenuBar);
-        if (ImGui::BeginMenuBar())
-        {
-            if (ImGui::BeginMenu("Reset"))
-            {
-                if (ImGui::MenuItem("Camera..")) { camera.Position = glm::vec3(0.0f, 0.5f, 3.0f);}
-                if (ImGui::MenuItem("Light")) { directionalLightDirection = glm::vec3(-0.2f, -1.0f, -0.3f); }
-                if (ImGui::MenuItem("Floor")) { floorPosition = glm::vec3(0.0f, -0.510f, 0.0f); }
-                ImGui::EndMenu();
-            }
-            ImGui::EndMenuBar();
-        }
+        lightsInfoWindow();
 
-        ImGui::ColorEdit4("Color", &lightColor.x);
-        ImGui::SliderFloat("Camera Position x:", &camera.Position.x, -100.0f, 100.0f);
-        ImGui::SliderFloat("Camera Position Y: ", &camera.Position.y, -100.0f, 100.0f);
-        ImGui::SliderFloat("Camera Position Z: ", &camera.Position.z, -100.0f, 100.0f);
-        ImGui::SliderFloat("Light Direction x:", &directionalLightDirection.x, 0.0f, 2.0f);
-        ImGui::SliderFloat("Light Direction Y: ", &directionalLightDirection.y, 0.0f, 2.0f);
-        ImGui::SliderFloat("Light Direction Z: ", &directionalLightDirection.z, 0.0f, 2.0f);
-        ImGui::SliderFloat("Floor Position x:", &floorPosition.x,  -5.0f, 5.0f);
-        ImGui::SliderFloat("Floor Position Y: ", &floorPosition.y, -5.0f, 5.0f);
-        ImGui::SliderFloat("Floor Position Z: ", &floorPosition.z, -5.0f, 5.0f);
-        ImGui::SliderFloat("Floor Rotation ", &rotation, 0.0f, 360.0f);
-
-        // Display contents in a scrolling region
-        ImGui::TextColored(ImVec4(1, 1, 0, 1), "Info Stuff");
-        ImGui::BeginChild("Scrolling");
-
-        ImGui::Text("Camera Position: (%.2f, %.2f, %.2f)", camera.Position.x, camera.Position.y, camera.Position.z);
-        ImGui::Text("lightColor: (%.2f, %.2f, %.2f)", lightColor.x, lightColor.y, lightColor.z);
-        ImGui::Text("Directional Light Direction: (%.2f, %.2f, %.2f)", directionalLightDirection.x, directionalLightDirection.y, directionalLightDirection.z);
-        ImGui::Text("Floor Position: (%.2f, %.2f, %.2f)", floorPosition.x, floorPosition.y, floorPosition.z);
-        
-        ImGui::EndChild();
         ImGui::End();
 
         ImGui::Render();
@@ -426,3 +322,4 @@ int main()
     glfwTerminate();
     return 0;
 }
+

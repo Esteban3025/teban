@@ -1,6 +1,8 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
+#define PI 3.14159
+
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -17,6 +19,12 @@ const float PITCH = 0.0f;
 const float SPEED = 2.5f;
 const float SENSITIVITY = 0.1f;
 const float ZOOM = 45.0f;
+
+float bobAmplitude = 0.05f; // Altura del movimiento
+float bobFrequency = 10.0f; // Velocidad de oscilación
+float bobTime = 0.0f;       // Tiempo acumulado
+
+glm::vec3 BasePosition = glm::vec3(0.0f, 0.0f, 0.0f);
 
 
 class Camera
@@ -41,6 +49,7 @@ public:
         WorldUp = up;
         Yaw = yaw;
         Pitch = pitch;
+        MovementSpeed = SPEED;
         updateCameraVectors();
     }
 
@@ -51,6 +60,7 @@ public:
         WorldUp = glm::vec3(upX, upY, upZ);
         Yaw = yaw;
         Pitch = pitch;
+        MovementSpeed = SPEED;
         updateCameraVectors();
     }
 
@@ -64,6 +74,7 @@ public:
     {
         float velocity = MovementSpeed * deltaTime;
         float lastYPosition = Position.y;
+        float x = 0.5f;
 
         if (direction == FORWARD)
             Position += Front * velocity;
@@ -76,7 +87,8 @@ public:
 
         if (!canFly) {
             Position.y = lastYPosition;
-        }        
+
+        }  
     }
 
     void ProcessMouseMovement(float xoffset, float yoffset, bool constrainPitch = true)
@@ -121,6 +133,25 @@ private:
         // also re-calculate the Right and Up vector
         Right = glm::normalize(glm::cross(Front, WorldUp));  // normalize the vectors, because their length gets closer to 0 the more you look up or down which results in slower movement.
         Up = glm::normalize(glm::cross(Right, Front));
+    }
+
+    void ApplyBob(float deltaTime)
+    {
+        if (MovementSpeed > 0.0f)
+        {
+            bobTime += deltaTime * bobFrequency;
+
+            float bobOffset = glm::sin(bobTime) * bobAmplitude;
+
+            Position.y = BasePosition.y + bobOffset;
+        }
+        else
+        {
+            bobTime = 0.0f;
+            Position.y = BasePosition.y;
+        }
+
+        updateCameraVectors();
     }
 };
 

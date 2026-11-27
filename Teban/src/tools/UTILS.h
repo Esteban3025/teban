@@ -1,5 +1,6 @@
 #ifndef UTILS_h
 #define UTILS_h
+
 #include <GLFW/glfw3.h>
 #include <Teban/src/tools/Global.h>
 
@@ -22,8 +23,11 @@ void processInput(GLFWwindow* window, float deltaTime)
         }
     }
 
-    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) 
+    {
         camera.ProcessKeyboard(FORWARD, deltaTime, canFly);
+    }
+        
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
         camera.ProcessKeyboard(BACKWARD, deltaTime, canFly);
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
@@ -105,6 +109,58 @@ void processInput(GLFWwindow* window, float deltaTime)
         
 }
 
+void setLightsUniforms(Shader ourShader)
+{
+    // directional light
+    ourShader.setVec3("dirLight.direction", directionalLightDirection);
+    ourShader.setVec3("dirLight.ambient", dirLightAmbient);
+    ourShader.setVec3("dirLight.diffuse", dirLightDiffuse);
+    ourShader.setVec3("dirLight.specular", dirLightSpecular);
+    // point light 1
+    ourShader.setVec3("pointLights[0].position", pointLightPositions[0]);
+    ourShader.setVec3("pointLights[0].ambient", pointLightAmbients[0]);
+    ourShader.setVec3("pointLights[0].diffuse", pointLightDiffuse[0]);
+    ourShader.setVec3("pointLights[0].specular", pointLightSpecular[0]);
+    ourShader.setFloat("pointLights[0].constant", 1.0f);
+    ourShader.setFloat("pointLights[0].linear", 0.09f);
+    ourShader.setFloat("pointLights[0].quadratic", 0.032f);
+    // point light 2
+    ourShader.setVec3("pointLights[1].position", pointLightPositions[1]);
+    ourShader.setVec3("pointLights[1].ambient", pointLightAmbients[1]);
+    ourShader.setVec3("pointLights[1].diffuse", pointLightDiffuse[1]);
+    ourShader.setVec3("pointLights[1].specular", pointLightSpecular[1]);
+    ourShader.setFloat("pointLights[1].constant", 1.0f);
+    ourShader.setFloat("pointLights[1].linear", 0.09f);
+    ourShader.setFloat("pointLights[1].quadratic", 0.032f);
+    // point light 3
+    ourShader.setVec3("pointLights[2].position", pointLightPositions[2]);
+    ourShader.setVec3("pointLights[2].ambient", pointLightAmbients[2]);
+    ourShader.setVec3("pointLights[2].diffuse", pointLightDiffuse[2]);
+    ourShader.setVec3("pointLights[2].specular", pointLightSpecular[2]);
+    ourShader.setFloat("pointLights[2].constant", 1.0f);
+    ourShader.setFloat("pointLights[2].linear", 0.09f);
+    ourShader.setFloat("pointLights[2].quadratic", 0.032f);
+    // point light 4
+    ourShader.setVec3("pointLights[3].position", pointLightPositions[3]);
+    ourShader.setVec3("pointLights[3].ambient", pointLightAmbients[3]);
+    ourShader.setVec3("pointLights[3].diffuse", pointLightDiffuse[3]);
+    ourShader.setVec3("pointLights[3].specular", pointLightSpecular[2]);
+    ourShader.setFloat("pointLights[3].constant", 1.0f);
+    ourShader.setFloat("pointLights[3].linear", 0.09f);
+    ourShader.setFloat("pointLights[3].quadratic", 0.032f);
+    // spotLight
+    ourShader.setVec3("spotLight.position", camera.Position);
+    ourShader.setVec3("spotLight.direction", camera.Front);
+    ourShader.setVec3("spotLight.ambient", spotLightAmbient);
+    ourShader.setVec3("spotLight.diffuse", spotLightDiffuse);
+    ourShader.setVec3("spotLight.specular", spotLightSpecular);
+    ourShader.setFloat("spotLight.constant", spotLightConstant);
+    ourShader.setFloat("spotLight.linear", spotLightLinear);
+    ourShader.setFloat("spotLight.quadratic", spotLightQuadratic);
+    ourShader.setFloat("spotLight.cutOff", glm::cos(glm::radians(spotLightCutOff)));
+    ourShader.setFloat("spotLight.outerCutOff", glm::cos(glm::radians(spotLightOuterCutOff)));
+}
+
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
     glViewport(0, 0, width, height);
@@ -134,15 +190,11 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
 
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 {
-    camera.ProcessMouseScroll(static_cast<float>(yoffset));
+    if (mouse_capture)
+        camera.ProcessMouseScroll(static_cast<float>(yoffset));
 }
 
-void printVec3(glm::vec3 vector)
-{
-    std::cout << "x: " << vector.x << "\n";
-    std::cout << "y: " << vector.y << "\n";
-    std::cout << "z: " << vector.z << "\n";
-}
+
 
 #endif // !UTILS_h
 

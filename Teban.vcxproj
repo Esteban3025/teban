@@ -157,6 +157,7 @@
     <ClInclude Include="Teban\src\libraries\includes\KHR\khrplatform.h" />
     <ClInclude Include="Teban\src\tools\CAMERA.h" />
     <ClInclude Include="Teban\src\tools\Global.h" />
+    <ClInclude Include="Teban\src\tools\GUI.h" />
     <ClInclude Include="Teban\src\tools\SHADER.h" />
     <ClInclude Include="Teban\src\tools\TEXTURES.h" />
     <ClInclude Include="Teban\src\tools\UTILS.h" />
