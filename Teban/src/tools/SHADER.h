@@ -62,6 +62,7 @@ public:
         {
             glGetShaderInfoLog(vertex, 512, NULL, infoLog);
             std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
+            std::cout << "This is the path: " << vertexPath << "\n";
         };
 
         // fragment Shader
@@ -74,6 +75,7 @@ public:
         {
             glGetShaderInfoLog(fragment, 512, NULL, infoLog);
             std::cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
+            std::cout << "This is the path: " << fragmentPath << "\n";
         };
 
         // shader Program

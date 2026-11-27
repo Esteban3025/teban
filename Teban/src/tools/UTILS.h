@@ -3,6 +3,10 @@
 #include <GLFW/glfw3.h>
 #include <Teban/src/tools/Global.h>
 
+#include "imgui/imgui.h"
+#include "imgui/imgui_impl_glfw.h"
+#include "imgui/imgui_impl_opengl3.h"
+
 void processInput(GLFWwindow* window, float deltaTime)
 {
     const float lightPosVelocity = 2.5f * deltaTime;
@@ -17,7 +21,6 @@ void processInput(GLFWwindow* window, float deltaTime)
             canFly = true;
         }
     }
-
 
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
         camera.ProcessKeyboard(FORWARD, deltaTime, canFly);
@@ -125,7 +128,8 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
     lastX = xpos;
     lastY = ypos;
 
-    camera.ProcessMouseMovement(xoffset, yoffset);
+    if (mouse_capture)
+        camera.ProcessMouseMovement(xoffset, yoffset);
 }
 
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
