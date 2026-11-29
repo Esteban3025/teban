@@ -1,2 +1,5 @@
 ﻿  main.cpp
+E:\Microsoft Visual Studio\2022\Projects\Teban\Teban\src\tools\MESH.h(68,44): warning C4267: 'argumento': conversión de 'size_t' a 'GLsizei'; posible pérdida de datos
+  (compilando archivo de origen "Teban/main.cpp")
+  
   Teban.vcxproj -> E:\Microsoft Visual Studio\2022\Projects\Teban\x64\Debug\Teban.exe

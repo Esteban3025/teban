@@ -5,14 +5,16 @@
 #include "stb_image.h"
 #include <iostream>
 
-unsigned int loadTexture(char const* path)
+unsigned int TextureFromFile(const char* path, const std::string& directory)
 {
+    std::string filename = std::string(path);
+    filename = directory + '/' + filename;
+
     unsigned int textureID;
     glGenTextures(1, &textureID);
-
-    int width, height, nrComponents;
     stbi_set_flip_vertically_on_load(true);
-    unsigned char* data = stbi_load(path, &width, &height, &nrComponents, 0);
+    int width, height, nrComponents;
+    unsigned char* data = stbi_load(filename.c_str(), &width, &height, &nrComponents, 0);
     if (data)
     {
         GLenum format;
@@ -32,7 +34,6 @@ unsigned int loadTexture(char const* path)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-        
         stbi_image_free(data);
     }
     else

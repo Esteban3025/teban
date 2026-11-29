@@ -6,6 +6,7 @@
 #include <Teban/src/tools/Global.h>
 #include <Teban/src/tools/UTILS.h>
 #include <Teban/src/tools/GUI.h>
+#include <Teban/src/tools/MODEL.h>
     
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -39,7 +40,8 @@ int main()
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     //glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 
-    GLFWwindow* window = glfwCreateWindow(fullscreenWidth, fullscreenHeight, "TebanEngine", glfwGetPrimaryMonitor(), NULL);
+    // glfwGetPrimaryMonitor()
+    GLFWwindow* window = glfwCreateWindow(fullscreenWidth, fullscreenHeight, "TebanEngine", NULL, NULL);
     if (window == NULL)
     {
         std::cout << "Failed to create GLFW window" << std::endl;
@@ -51,7 +53,7 @@ int main()
     glfwSetCursorPosCallback(window, mouse_callback);
     glfwSetScrollCallback(window, scroll_callback);
 
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    // glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {
@@ -75,6 +77,10 @@ int main()
     Shader ourShader("Teban/src/shaders/main.vs", "Teban/src/shaders/main.fs");
     Shader lightingShader("Teban/src/shaders/light.vs", "Teban/src/shaders/light.fs");
     Shader floorShader("Teban/src/shaders/floor.vs", "Teban/src/shaders/floor.fs");
+    Shader modelShader("Teban/src/shaders/model.vs", "Teban/src/shaders/model.fs");
+
+
+    Model backpack("Teban/src/vendor/models/backpack/backpack.obj");
 
     float vertices[] = {
         // positions          // normals           // texture coords
@@ -148,23 +154,10 @@ int main()
         1, 2, 3  // second triangle
     };
 
-    unsigned int VBO, cubeVAO;
+    unsigned int VBO;
     glGenBuffers(1, &VBO);
-    glGenVertexArrays(1, &cubeVAO);
-
-    glBindVertexArray(cubeVAO);
-
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-    // normal attribute
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-    // texture attribute
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-    glEnableVertexAttribArray(2);
 
     unsigned int lightVAO;
     glGenVertexArrays(1, &lightVAO);
@@ -197,22 +190,25 @@ int main()
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
     glEnableVertexAttribArray(2);
 
-    unsigned int diffuseMap = loadTexture("Teban/src/textures/container2.png");
-    unsigned int specularMap = loadTexture("Teban/src/textures/container2_specular.png");
-    unsigned int emissionMap = loadTexture("Teban/src/textures/matrix.jpg");
-    unsigned int floorDiffuseMap = loadTexture("Teban/src/textures/FloorTiles/FloorTilesDeffuse.png");
-    unsigned int floorSpecularMap = loadTexture("Teban/src/textures/FloorTiles/FloorTilesSpecular.png");
+    //unsigned int diffuseMap = loadTexture("Teban/src/textures/container2.png");
+    //unsigned int specularMap = loadTexture("Teban/src/textures/container2_specular.png");
+    //unsigned int emissionMap = loadTexture("Teban/src/textures/matrix.jpg");
+    unsigned int floorDiffuseMap = TextureFromFile("FloorTilesDeffuse.png", "Teban/src/vendor/textures/FloorTiles/");
+    unsigned int floorSpecularMap = TextureFromFile("FloorTilesSpecular.png", "Teban/src/vendor/textures/FloorTiles/");
 
-    ourShader.use();
+    /*ourShader.use();
 
     ourShader.setInt("material.diffuse", 0);
     ourShader.setInt("material.specular", 1);
     ourShader.setInt("material.emission", 2);
-    ourShader.setFloat("material.shininess", 32.0f);
+    ourShader.setFloat("material.shininess", 32.0f);*/
+
+    ourShader.use();
+    ourShader.setFloat("material.shininess", modelShininess);
 
     floorShader.use();
-    floorShader.setInt("material.diffuse", 3);
-    floorShader.setInt("material.specular", 4);
+    floorShader.setInt("material.diffuse", 1);
+    floorShader.setInt("material.specular", 2);
     floorShader.setVec3("material.emission", 0.5f, 0.4f, 0.5f);
     floorShader.setFloat("material.shininess", 32.0f);
 
@@ -231,7 +227,8 @@ int main()
         glClearColor(clearColor.x, clearColor.y, clearColor.z, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        glActiveTexture(GL_TEXTURE0);
+     
+        /*glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, diffuseMap);
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, specularMap);
@@ -240,9 +237,9 @@ int main()
         glActiveTexture(GL_TEXTURE3);
         glBindTexture(GL_TEXTURE_2D, floorDiffuseMap);
         glActiveTexture(GL_TEXTURE4);
-        glBindTexture(GL_TEXTURE_2D, floorSpecularMap);
+        glBindTexture(GL_TEXTURE_2D, floorSpecularMap);*/
 
-        ourShader.use();
+       /* ourShader.use();
         ourShader.setVec3("viewPos", camera.Position);
         ourShader.setFloat("u_time", (float)glfwGetTime());
         setLightsUniforms(ourShader);
@@ -258,7 +255,23 @@ int main()
         ourShader.setMat4("model", model);
 
         glBindVertexArray(cubeVAO);
-        glDrawArrays(GL_TRIANGLES, 0, 36);
+        glDrawArrays(GL_TRIANGLES, 0, 36);*/
+
+        ourShader.use();
+
+        ourShader.setVec3("viewPos", camera.Position);
+        ourShader.setFloat("shininess", 32.0f);
+        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)fullscreenWidth / (float)fullscreenHeight, 0.1f, 100.0f);
+        ourShader.setMat4("projection", projection);
+
+        glm::mat4 view = camera.GetViewMatrix();
+        ourShader.setMat4("view", view);
+        glm::mat4 model = glm::mat4(1.0f);
+        model = glm::translate(model, modelPos); // translate it down so it's at the center of the scene
+        model = glm::scale(model, modelScale);	// it's a bit too big for our scene, so scale it down
+        ourShader.setMat4("model", model);
+        setLightsUniforms(ourShader);
+        backpack.Draw(ourShader);
 
         lightingShader.use();
         lightingShader.setMat4("projection", projection);
@@ -283,6 +296,11 @@ int main()
 
         glBindVertexArray(lightVAO);
         glDrawArrays(GL_TRIANGLES, 0, 36);
+
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, floorDiffuseMap);
+        glActiveTexture(GL_TEXTURE2);
+        glBindTexture(GL_TEXTURE_2D, floorSpecularMap);
 
         floorShader.use();
         floorShader.setMat4("projection", projection);
@@ -310,8 +328,7 @@ int main()
         glfwPollEvents();
     }
 
-    
-    glDeleteVertexArrays(1, &cubeVAO);
+   
     glDeleteVertexArrays(1, &lightVAO);
     glDeleteBuffers(1, &VBO);
 

@@ -98,6 +98,16 @@ void processInput(GLFWwindow* window, float deltaTime)
         }
     }
 
+    if (glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS)
+    {
+        if (flashLight) {
+            flashLight = false;
+        }
+        else {
+            flashLight = true;
+        }
+    }
+
     // Reset positions
     // glm::vec3(0.0f, 0.0f, 3.0f)
     if (glfwGetKey(window, GLFW_KEY_0) == GLFW_PRESS)
@@ -111,6 +121,15 @@ void processInput(GLFWwindow* window, float deltaTime)
 
 void setLightsUniforms(Shader ourShader)
 {
+    if (flashLight) {
+        spotLightConstant = 0.5f;
+        spotLightLinear = 0.100f;
+    }
+    else {
+        spotLightConstant = 5.0f;
+        spotLightLinear = 5.0f;
+    }
+
     // directional light
     ourShader.setVec3("dirLight.direction", directionalLightDirection);
     ourShader.setVec3("dirLight.ambient", dirLightAmbient);

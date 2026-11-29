@@ -17,6 +17,25 @@
 void lightsInfoWindow()
 {
     ImGui::Begin("Editor", &my_tool_active, ImGuiWindowFlags_MenuBar);
+
+    if (ImGui::TreeNode("Model"))
+    {
+        ImGui::Spacing();
+        ImGui::DragFloat3("Model Scale", &modelScale.x);
+        ImGui::DragFloat3("Model Position", &modelPos.x);
+        ImGui::DragFloat("Model Shininess", &modelShininess);
+
+        ImGui::TextColored(ImVec4(1, 1, 0, 1), "Model Stuff");
+        ImGui::BeginChild("Scrolling");
+        ImGui::Text("Model Position: (%.2f, %.2f, %.2f)", modelPos.x, modelPos.y, modelPos.z);
+        ImGui::Text("Model Shininess: (%.2f)", modelShininess);
+        ImGui::Text("Model Scale: (%.2f, %.2f, %.2f)", modelScale.x, modelScale.y, modelScale.z);
+       
+        ImGui::EndChild();
+
+        ImGui::TreePop();
+        ImGui::Spacing();
+    }
     
     if (ImGui::TreeNode("Directional light"))
     {
